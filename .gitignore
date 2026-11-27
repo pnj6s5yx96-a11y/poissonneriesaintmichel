@@ -7,3 +7,6 @@
 /assets/uploads/recus/*
 !/assets/uploads/recus/.gitkeep
 .DS_Store
+
+/config/*.local.php
+/config/databaselocal.php
