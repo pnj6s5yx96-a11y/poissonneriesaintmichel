@@ -16,10 +16,28 @@ $robotsDirective = $seoIndexable
 $user = currentUser();
 $stylesheetVersion = (string) (@filemtime(PROJECT_ROOT . '/assets/css/app.css') ?: time());
 $scriptVersion = (string) (@filemtime(PROJECT_ROOT . '/assets/js/app.js') ?: time());
-$dashboardSection = $user !== null ? dashboardSectionFromScript((string) ($_SERVER['SCRIPT_NAME'] ?? '')) : null;
+$scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+$scriptSection = $user !== null
+    ? dashboardSectionFromScript($scriptName)
+    : null;
+
+$dashboardSection = $scriptSection;
+
+if (
+    $user !== null
+    && ($user['role'] ?? '') === 'ADMINISTRATEUR'
+    && $scriptSection !== null
+) {
+    $dashboardSection = 'admin';
+}
+
 $hasDashboardSidebar = $dashboardSection !== null;
-$dashboardMenu = $hasDashboardSidebar ? dashboardMenuForSection($dashboardSection) : [];
-$dashboardCurrentPath = $hasDashboardSidebar ? $dashboardSection . '/' . basename((string) $_SERVER['SCRIPT_NAME']) : '';
+$dashboardMenu = $hasDashboardSidebar
+    ? dashboardMenuForSection($dashboardSection)
+    : [];
+$dashboardCurrentPath = $scriptSection !== null
+    ? $scriptSection . '/' . basename($scriptName)
+    : '';
 $dashboardUserName = $user !== null ? (string) $user['nom'] : '';
 $dashboardInitial = $dashboardUserName !== '' ? mb_strtoupper(mb_substr($dashboardUserName, 0, 1)) : 'S';
 $cartItemCount = clientCartItemCount();
