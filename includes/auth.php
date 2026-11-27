@@ -45,6 +45,7 @@ function dashboardMenuForSection(string $section): array
             ['href' => 'admin/utilisateurs.php', 'label' => 'Utilisateurs', 'icon' => '◉'],
             ['href' => 'admin/categories.php', 'label' => 'Catégories', 'icon' => '◇'],
             ['href' => 'admin/produits.php', 'label' => 'Produits', 'icon' => '✦'],
+            ['href' => 'gerant/stock.php', 'label' => 'Stock', 'icon' => '◫'],
             ['href' => 'admin/historique.php', 'label' => 'Historique', 'icon' => '◷'],
             ['href' => 'admin/rapports.php', 'label' => 'Rapports', 'icon' => '⇩'],
             ['href' => 'admin/parametres.php', 'label' => 'Paramètres', 'icon' => '⚙'],
