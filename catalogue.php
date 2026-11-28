@@ -87,12 +87,12 @@ require __DIR__ . '/includes/header.php';
         <div class="empty-state"><strong>Aucun produit trouvé</strong><span>Essayez une autre catégorie ou modifiez votre recherche.</span></div>
       <?php else: ?>
         <div class="product-grid">
-          <?php foreach ($produits as $produit): ?>
+          <?php foreach ($produits as $productImageIndex => $produit): ?>
             <?php $productUrl = url('produit.php?produit=' . (int) $produit['id_produit']); ?>
             <article class="product-card">
               <div class="product-image">
                 <?php if (!empty($produit['photo_url'])): ?>
-                  <a class="product-card__image-link" href="<?= e($productUrl) ?>"><img src="<?= e(url($produit['photo_url'])) ?>" alt="<?= e($produit['libelle'] . ' — ' . $produit['categorie']) ?>"></a>
+                  <a class="product-card__image-link" href="<?= e($productUrl) ?>"><img src="<?= e(url($produit['photo_url'])) ?>" alt="<?= e($produit['libelle'] . ' — ' . $produit['categorie']) ?>" loading="<?= $productImageIndex === 0 ? 'eager' : 'lazy' ?>" decoding="async"<?= $productImageIndex === 0 ? ' fetchpriority="high"' : '' ?>></a>
                 <?php else: ?>
                   <span aria-hidden="true">~&lt;°)))&gt;</span>
                 <?php endif; ?>

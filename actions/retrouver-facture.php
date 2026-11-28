@@ -79,11 +79,13 @@ try {
     );
 } catch (SecurityRateLimitException $exception) {
     flash('error', $exception->getMessage());
+} catch (InvalidArgumentException $exception) {
+    flash('error', 'Saisissez une adresse e-mail valide.');
 } catch (Throwable $exception) {
     error_log('Échec du renvoi de facture : ' . $exception->getMessage());
-    $message = $exception->getMessage();
-    if (str_contains($message, '(535)') || str_contains($message, 'mot de passe d’application Gmail')) {
-        $message = 'Le compte Gmail d’envoi refuse le mot de passe d’application. L’administrateur doit enregistrer un nouveau mot de passe d’application Google de 16 caractères.';
+    $message = 'Le service d’envoi de facture est momentanément indisponible. Réessayez plus tard.';
+    if (str_contains($exception->getMessage(), '(535)') || str_contains($exception->getMessage(), 'mot de passe d’application Gmail')) {
+        $message = 'Le compte d’envoi doit être reconfiguré par l’administrateur.';
     }
     flash('error', $message);
 }

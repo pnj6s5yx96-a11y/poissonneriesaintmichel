@@ -124,7 +124,15 @@ try {
     }
 
     throw new RuntimeException('Action de panier inconnue.');
-} catch (Throwable $exception) {
+} catch (PDOException $exception) {
+    error_log('Erreur de base de données dans le panier : ' . $exception->getMessage());
+    flash('error', 'Le panier ne peut pas être mis à jour pour le moment.');
+    back('panier.php');
+} catch (InvalidArgumentException | RuntimeException $exception) {
     flash('error', $exception->getMessage());
+    back('panier.php');
+} catch (Throwable $exception) {
+    error_log('Erreur inattendue dans le panier : ' . $exception->getMessage());
+    flash('error', 'Une erreur est survenue. Réessayez dans quelques instants.');
     back('panier.php');
 }

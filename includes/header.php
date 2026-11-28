@@ -75,6 +75,8 @@ if (!$seoIndexable) {
   <title><?= e($pageTitle) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap">
+  <?php if ($activePage === 'accueil'): ?><link rel="preload" as="image" href="<?= e(url('assets/images/hero-market.jpg')) ?>" fetchpriority="high"><?php endif; ?>
   <link rel="stylesheet" href="<?= e(url('assets/css/app.css') . '?v=' . $stylesheetVersion) ?>">
   <?php if (is_array($seoStructuredData)): ?>
     <script type="application/ld+json" nonce="<?= e(cspNonce()) ?>"><?= json_encode($seoStructuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

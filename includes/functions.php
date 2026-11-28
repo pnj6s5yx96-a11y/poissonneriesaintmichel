@@ -417,10 +417,29 @@ function clearRateLimit(PDO $pdo, string $scope, string $subject): void
 function back(string $fallback): never
 {
     $referer = $_SERVER['HTTP_REFERER'] ?? '';
+    $parts = is_string($referer) ? parse_url($referer) : false;
 
-    if (is_string($referer) && str_starts_with($referer, BASE_URL)) {
-        header('Location: ' . $referer);
-        exit;
+    if (is_array($parts)) {
+        $path = (string) ($parts['path'] ?? '');
+        $basePath = rtrim(BASE_URL, '/');
+        $isWithinBasePath = $basePath === ''
+            || $path === $basePath
+            || str_starts_with($path, $basePath . '/');
+
+        if (
+            $path !== ''
+            && str_starts_with($path, '/')
+            && !str_starts_with($path, '//')
+            && preg_match('/[\x00-\x20\x7f]/', $path) !== 1
+            && $isWithinBasePath
+        ) {
+            $query = (string) ($parts['query'] ?? '');
+            if (preg_match('/[\r\n]/', $query) === 1) {
+                $query = '';
+            }
+            header('Location: ' . $path . ($query !== '' ? '?' . $query : ''));
+            exit;
+        }
     }
 
     redirect($fallback);

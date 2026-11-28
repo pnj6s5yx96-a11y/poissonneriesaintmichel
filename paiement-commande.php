@@ -30,7 +30,8 @@ try {
         throw new RuntimeException('Cette page de paiement n’est plus accessible. Utilisez le suivi de commande avec votre numéro.');
     }
 } catch (Throwable $exception) {
-    flash('error', $exception->getMessage());
+    error_log('Erreur d’accès à une page de paiement : ' . $exception->getMessage());
+    flash('error', 'Cette page est momentanément indisponible. Consultez le suivi de votre commande.');
     redirect('suivi-commande.php');
 }
 

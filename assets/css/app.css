@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
-
 :root {
   --green-950: #063f35;
   --green-800: #0b6652;
@@ -327,7 +325,7 @@ img { display: block; max-width: 100%; }
   .form-grid { grid-template-columns: 1fr; }
   .field.full { grid-column: auto; }
   .panel { padding: 18px; }
-  .revenue-chart { grid-template-columns: repeat(7, minmax(42px, 1fr)); gap: 6px; padding-inline: 0; }
+  .revenue-chart { min-width: 0; max-width: 100%; overflow-x: auto; grid-template-columns: repeat(7, minmax(42px, 1fr)); gap: 6px; padding-inline: 0; }
   .revenue-chart__value { font-size: .56rem; }
   .category-bars__item > div:first-child, .report-summary > div { align-items: flex-start; flex-direction: column; }
   .filters-bar { align-items: stretch; }
@@ -560,9 +558,9 @@ img { display: block; max-width: 100%; }
 .home-hero__slides { z-index: -2; background: #164b42; }
 .home-hero__slide { position: absolute; inset: -2%; background-color: #164b42; background-position: center; background-repeat: no-repeat; background-size: cover; opacity: 0; transform: scale(1.055); transition: opacity .85s ease, transform 5.5s ease; }
 .home-hero__slide.is-active { opacity: 1; transform: scale(1.01); }
-.home-hero__slide--market { background-image: url('../images/hero-market.jpg'); }
-.home-hero__slide--catch { background-image: url('../images/hero-crates.jpg'); }
-.home-hero__slide--table { background-image: url('../images/hero-seafood.jpg'); }
+.home-hero__slide--market.is-active { background-image: url('../images/hero-market.jpg'); }
+.home-hero__slide--catch.is-active { background-image: url('../images/hero-crates.jpg'); }
+.home-hero__slide--table.is-active { background-image: url('../images/hero-seafood.jpg'); }
 .home-hero__overlay { z-index: -1; background: linear-gradient(90deg, rgba(1, 37, 31, .88) 0%, rgba(3, 56, 47, .7) 43%, rgba(4, 41, 34, .26) 74%, rgba(2, 27, 23, .25) 100%), linear-gradient(0deg, rgba(0, 31, 25, .64) 0%, transparent 38%); }
 .home-hero__content { width: min(100%, 720px); padding: clamp(46px, 7vw, 96px) clamp(30px, 7vw, 92px) 28px; animation: rise-in .7s ease both; }
 .home-kicker, .section-kicker { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }

@@ -50,7 +50,8 @@ try {
         $settings = array_replace($settings, $storedSettings);
     }
 } catch (Throwable $exception) {
-    flash('error', $exception->getMessage());
+    error_log('Erreur d’accès à une facture : ' . $exception->getMessage());
+    flash('error', 'Cette facture est momentanément indisponible. Consultez le suivi de votre commande.');
     redirect('suivi-commande.php');
 }
 

@@ -80,6 +80,7 @@ function dashboardSectionLabel(string $section): string
 function loginUser(array $user): void
 {
     session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
     $_SESSION['utilisateur'] = [
         'id' => (int) $user['id_utilisateur'],
         'nom' => (string) $user['nom_complet'],

@@ -10,3 +10,6 @@
 
 /config/*.local.php
 /config/databaselocal.php
+/poissonnerie_saint_michel.sql
+/poissonnerie_saint_michel_clean.sql
+/poissonnerie_saint_michel_infinityfree.sql
