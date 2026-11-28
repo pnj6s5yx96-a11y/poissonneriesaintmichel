@@ -720,8 +720,8 @@ function createNotification(
 }
 
 /**
- * Passe par la procédure SQL afin que les transitions et leur historique
- * restent validés par la base de données, quel que soit l'écran appelant.
+ * Valide une transition, met à jour la commande et écrit son historique.
+ * Toute l'opération s'exécute dans la transaction ouverte par l'appelant.
  */
 function changeOrderStatus(
     PDO $pdo,
@@ -731,15 +731,61 @@ function changeOrderStatus(
     ?int $userId,
     string $comment = ''
 ): void {
+    if (!in_array($origin, ['SYSTEME', 'CLIENT', 'GERANT', 'LIVREUR'], true)) {
+        throw new InvalidArgumentException('Origine de changement de statut invalide.');
+    }
+
     $statement = $pdo->prepare(
-        'CALL sp_changer_statut_commande(:commande, :statut, :origine, :utilisateur, :commentaire)'
+        'SELECT statut_courant, mode_retrait
+           FROM commandes
+          WHERE id_commande = :commande
+          FOR UPDATE'
     );
-    $statement->execute([
-        'commande' => $orderId,
+    $statement->execute(['commande' => $orderId]);
+    $order = $statement->fetch();
+    if (!$order) {
+        throw new RuntimeException('Commande introuvable.');
+    }
+
+    $oldStatus = (string) $order['statut_courant'];
+    $modeRetrait = (string) $order['mode_retrait'];
+    $allowed = match ($oldStatus) {
+        'EN_ATTENTE' => $newStatus === 'EN_COURS_TRAITEMENT',
+        'EN_COURS_TRAITEMENT' => $newStatus === 'TRAITEE',
+        'TRAITEE' => $newStatus === 'EN_COURS_LIVRAISON'
+            || ($modeRetrait === 'RETRAIT_BOUTIQUE' && $newStatus === 'LIVREE'),
+        'EN_COURS_LIVRAISON' => $newStatus === 'LIVREE'
+            || ($origin === 'LIVREUR' && $newStatus === 'TRAITEE'),
+        default => false,
+    };
+    if (!$allowed) {
+        throw new RuntimeException('Le statut ne peut pas être modifié dans l’état actuel de cette commande.');
+    }
+
+    $clientConfirmation = $newStatus === 'LIVREE' && $origin === 'CLIENT';
+    $pdo->prepare(
+        'UPDATE commandes
+            SET statut_courant = :statut,
+                confirmation_reception = IF(:confirmation = 1, TRUE, confirmation_reception),
+                date_confirmation_reception = IF(:date_confirmation = 1, NOW(), date_confirmation_reception)
+          WHERE id_commande = :commande'
+    )->execute([
         'statut' => $newStatus,
-        'origine' => $origin,
+        'confirmation' => $clientConfirmation ? 1 : 0,
+        'date_confirmation' => $clientConfirmation ? 1 : 0,
+        'commande' => $orderId,
+    ]);
+
+    $pdo->prepare(
+        'INSERT INTO historique_statuts_commande (
+            id_commande, id_utilisateur, ancien_statut, nouveau_statut, origine, commentaire
+         ) VALUES (:commande, :utilisateur, :ancien, :nouveau, :origine, :commentaire)'
+    )->execute([
+        'commande' => $orderId,
         'utilisateur' => $userId,
+        'ancien' => $oldStatus,
+        'nouveau' => $newStatus,
+        'origine' => $origin,
         'commentaire' => $comment !== '' ? mb_substr($comment, 0, 500) : null,
     ]);
-    $statement->closeCursor();
 }
