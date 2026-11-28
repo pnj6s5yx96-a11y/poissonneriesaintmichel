@@ -58,12 +58,12 @@ try {
         'motif' => $motif,
         'reference' => $reference !== '' ? $reference : null,
     ]);
+    $movementId = (int) $pdo->lastInsertId();
 
     // La mise à jour explicite garde le stock correct même si la base n'a pas les déclencheurs SQL.
     $pdo->prepare('UPDATE produits SET quantite_stock = :stock WHERE id_produit = :produit')
         ->execute(['stock' => $stockAfter, 'produit' => $productId]);
 
-    $movementId = (int) $pdo->lastInsertId();
     $auditStatement = $pdo->prepare('SELECT * FROM mouvements_stock WHERE id_mouvement_stock = :id');
     $auditStatement->execute(['id' => $movementId]);
     recordAuditEvent($pdo, 'MOUVEMENT_STOCK', 'STOCK', $movementId, null, $auditStatement->fetch() ?: null);
